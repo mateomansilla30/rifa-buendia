@@ -43,3 +43,7 @@ next-env.d.ts
 
 # base local
 /data
+
+# Imagenes sueltas, no las referencia nada
+/1778256390_diseno_sin_titulo_*.jpg
+/Imagen de ChatGPT*.jpg

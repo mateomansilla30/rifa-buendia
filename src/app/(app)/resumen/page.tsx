@@ -10,10 +10,14 @@ import { money, pad } from "@/lib/format";
 import { computeSummary, priceOf } from "@/lib/summary";
 import type { Sale } from "@/lib/types";
 
-/** Número;Nombre;Pagado de todo lo vendido. ";" y BOM para que el Excel en español lo abra bien. */
-function downloadCsv(sales: Sale[], max: number) {
+/** Número;Nombre;Pagado;Vendedor de todo lo vendido. ";" y BOM para que el Excel en español lo abra bien. */
+function downloadCsv(sales: Sale[], max: number, users: { id: number; name: string }[]) {
   const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
-  const rows = [["Número", "Nombre", "Pagado"], ...[...sales].sort((a, b) => a.number - b.number).map((s) => [pad(s.number, max), s.buyer_name, s.paid ? "Sí" : "No"])];
+  const seller = new Map(users.map((u) => [u.id, u.name]));
+  const rows = [
+    ["Número", "Nombre", "Pagado", "Vendedor"],
+    ...[...sales].sort((a, b) => a.number - b.number).map((s) => [pad(s.number, max), s.buyer_name, s.paid ? "Sí" : "No", (s.seller_id && seller.get(s.seller_id)) || ""]),
+  ];
   const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -149,8 +153,8 @@ export default function ResumenPage() {
           {!!debtors.size && <p className="mt-1.5 text-xs text-muted-foreground">Tocá a una persona para marcar que pagó todos sus números.</p>}
         </section>
 
-        <Button variant="outline" size="lg" className="w-full" onClick={() => downloadCsv(sales, raffle.max_number)} disabled={!sales.length}>
-          <Download /> Descargar CSV (números y nombres)
+        <Button variant="outline" size="lg" className="w-full" onClick={() => downloadCsv(sales, raffle.max_number, users)} disabled={!sales.length}>
+          <Download /> Descargar CSV (números, nombres y vendedor)
         </Button>
       </div>
     </>
